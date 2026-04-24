@@ -1,0 +1,203 @@
+import random
+import os
+
+# Categories with words + hints
+categories = {
+    "Programming": {
+        "python": "Popular programming language",
+        "java": "Used for Android apps",
+        "variable": "Stores value",
+        "function": "Reusable block of code"
+    },
+    "Animals": {
+        "tiger": "National animal of India",
+        "elephant": "Largest land animal",
+        "giraffe": "Tallest animal",
+        "lion": "King of jungle"
+    },
+    "Countries": {
+        "india": "Our country",
+        "canada": "Famous for maple syrup",
+        "japan": "Land of rising sun",
+        "brazil": "Famous for football"
+    }
+}
+
+HANGMAN_PICS = [
+    """
+     -----
+     |   |
+         |
+         |
+         |
+         |
+    =========
+    """,
+    """
+     -----
+     |   |
+     O   |
+         |
+         |
+         |
+    =========
+    """,
+    """
+     -----
+     |   |
+     O   |
+     |   |
+         |
+         |
+    =========
+    """,
+    """
+     -----
+     |   |
+     O   |
+    /|   |
+         |
+         |
+    =========
+    """,
+    """
+     -----
+     |   |
+     O   |
+    /|\\  |
+         |
+         |
+    =========
+    """,
+    """
+     -----
+     |   |
+     O   |
+    /|\\  |
+    /    |
+         |
+    =========
+    """,
+    """
+     -----
+     |   |
+     O   |
+    /|\\  |
+    / \\  |
+         |
+    =========
+    """
+]
+
+# Save score to file
+def save_score(username, score):
+    with open("scores.txt", "a") as f:
+        f.write(f"{username} : {score}\n")
+
+# Show leaderboard
+def show_scores():
+    if not os.path.exists("scores.txt"):
+        print("No scores yet!")
+        return
+    print("\n🏆 Leaderboard:")
+    with open("scores.txt", "r") as f:
+        print(f.read())
+
+def choose_category():
+    print("\n📂 Choose Category:")
+    for i, cat in enumerate(categories.keys(), 1):
+        print(f"{i}. {cat}")
+    choice = int(input("Enter choice: "))
+    return list(categories.keys())[choice - 1]
+
+def choose_difficulty():
+    print("\n🎚️ Choose Difficulty:")
+    print("1. Easy (8 chances)")
+    print("2. Medium (6 chances)")
+    print("3. Hard (4 chances)")
+    choice = int(input("Enter choice: "))
+    return {1: 8, 2: 6, 3: 4}.get(choice, 6)
+
+def play_game(username):
+    category = choose_category()
+    max_wrong = choose_difficulty()
+
+    word_data = categories[category]
+    word = random.choice(list(word_data.keys()))
+    hint = word_data[word]
+
+    guessed = []
+    wrong = 0
+    score = 0
+    display = ["_"] * len(word)
+
+    print(f"\n🎯 Category: {category}")
+
+    while wrong < max_wrong and "_" in display:
+        print(HANGMAN_PICS[min(wrong, 6)])
+        print("\nWord:", " ".join(display))
+        print("Guessed:", guessed)
+        print("Chances left:", max_wrong - wrong)
+        print("Score:", score)
+
+        choice = input("Enter letter or 'hint': ").lower()
+
+        if choice == "hint":
+            print("💡 Hint:", hint)
+            score -= 2
+            continue
+
+        if len(choice) != 1 or not choice.isalpha():
+            print("⚠️ Invalid input!")
+            continue
+
+        if choice in guessed:
+            print("⚠️ Already guessed!")
+            continue
+
+        guessed.append(choice)
+
+        if choice in word:
+            print("✅ Correct!")
+            score += 2
+            for i in range(len(word)):
+                if word[i] == choice:
+                    display[i] = choice
+        else:
+            print("❌ Wrong!")
+            wrong += 1
+            score -= 1
+
+    print(HANGMAN_PICS[min(wrong, 6)])
+
+    if "_" not in display:
+        print("\n🎉 You WON! Word:", word)
+        score += 5
+    else:
+        print("\n💀 You LOST! Word:", word)
+
+    print("🏆 Final Score:", score)
+    save_score(username, score)
+
+
+# MAIN PROGRAM
+print("🎮 ADVANCED HANGMAN SYSTEM")
+
+username = input("Enter your name: ")
+
+while True:
+    print("\n1. Play Game")
+    print("2. View Leaderboard")
+    print("3. Exit")
+
+    choice = input("Enter choice: ")
+
+    if choice == "1":
+        play_game(username)
+    elif choice == "2":
+        show_scores()
+    elif choice == "3":
+        print("👋 Goodbye!")
+        break
+    else:
+        print("Invalid choice!")
